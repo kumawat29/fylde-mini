@@ -26,7 +26,25 @@ export function resetDb(): void {
     { id: "u_alice", name: "Alice", credit: "0.00", referredBy: null },
     { id: "u_bob", name: "Bob", credit: "0.00", referredBy: "u_alice" },
   ];
-  db.orders = [];
+  db.orders = [{
+    id: 1,
+    userId: "u_bob",
+    status: "pending",
+    lines: [
+      {
+        productId: 1,
+        quantity: 1,
+        unitPrice: "149.00",
+      },
+    ],
+    subtotal: "149.00",
+    vat: "0.00",
+    delivery: "4.99",
+    total: "153.99",
+    createdAt: new Date(),
+    dispatchedAt: null,
+    paymentId: null,
+  },];
   db.nextOrderId = 1;
 }
 

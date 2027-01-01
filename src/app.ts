@@ -91,7 +91,8 @@ app.post("/orders", async (c) => {
 // View one order
 app.get("/orders/:id", (c) => {
   const id = Number(c.req.param("id"));
-  const order = db.orders.find((o) => o.id === id);
+  const userId = c.get("userId");
+  const order = db.orders.find((o) => o.id === id && o.userId === userId);
   if (!order) return c.json({ error: "Not found" }, 404);
   return c.json({ data: order });
 });
@@ -115,12 +116,23 @@ app.post("/webhooks/payment", async (c) => {
   const order = db.orders.find((o) => o.id === parsed.data.orderId);
   if (!order) return c.json({ error: "Not found" }, 404);
 
-  if (parsed.data.status === "paid") {
+  if ( parsed.data.status === "paid" &&
+  order.status === "pending" &&
+  order.paymentId === null) {
     order.status = "paid";
     order.paymentId = parsed.data.paymentId;
 
     const customer = db.users.find((u) => u.id === order.userId);
-    if (customer?.referredBy) {
+    const hasPaidBefore = db.orders.some(
+    (o) =>
+      o.id !== order.id &&
+      o.userId === order.userId &&
+      (o.paymentId !== null ||
+        o.status === "paid" ||
+        o.status === "dispatched"),
+  );
+    
+    if (customer?.referredBy && !hasPaidBefore) {
       const referrer = db.users.find((u) => u.id === customer.referredBy);
       if (referrer) {
         referrer.credit = (Number(referrer.credit) + REFERRAL_REWARD).toFixed(2);

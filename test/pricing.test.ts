@@ -44,4 +44,21 @@ describe("computeTotals", () => {
     expect(t.vat).toBe("2.00");
     expect(t.total).toBe("16.99");
   });
+
+  it("includes VAT only on taxable items and adds delivery once per order", () => {
+    const totals = computeTotals(
+      [
+        { productId: 1, quantity: 1, unitPrice: "149.00" },
+        { productId: 3, quantity: 1, unitPrice: "12.00" },
+      ],
+      db.products,
+      "4.99",
+    );
+    expect(totals).toEqual({
+      subtotal: "161.00",
+      vat: "2.00",
+      delivery: "4.99",
+      total: "165.99",
+    });
+  });
 });
